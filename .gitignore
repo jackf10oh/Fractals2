@@ -1,0 +1,4 @@
+CmakeFiles
+CmakeFiles/*
+build/*
+
