@@ -1,14 +1,15 @@
 // SerialSolver.cpp
 // JAF 10/4/2024
 
-#include "../../include/FractalBridge.hpp"
-#include "../../include/Solvers/SerialSolver.hpp"
-
-// Statics ---------------------------------------
-template<ITarget Target>
-int SerialSolver<Target>::max_iters = 999;
+#include "../../include/Fractals2/Solvers/SerialSolver.hpp"
 
 // Member Funcs --------------------------------------------
+template<ITarget Target>
+void SerialSolver<Target>::SetMaxIters(int m){
+  if(m<1) throw std::runtime_error("bad max iterations.");
+  max_iters = m; 
+}; 
+
 template<ITarget Target>
 void SerialSolver<Target>::WriteTarget(const Domain& d, Target& out) const
 {
@@ -28,5 +29,6 @@ void SerialSolver<Target>::WriteTarget(const Domain& d, Target& out) const
   // void return type 
 };
 
-// template instantiations -----------------------------------------------
-template class SerialSolver<IntBuffer>;
+// // template instantiations -----------------------------------------------
+// template class SerialSolver<IntBuffer>;
+

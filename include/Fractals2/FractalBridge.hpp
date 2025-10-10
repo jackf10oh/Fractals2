@@ -31,6 +31,7 @@ class IFracSolver
     // constructors / destructors 
     virtual ~IFracSolver()=default;
     // member funcs
+    virtual void SetMaxIters(int m)=0;
     virtual void WriteTarget(const Domain& d, Target& out) const=0;
 };
 
@@ -43,7 +44,7 @@ class IFractal
     // member funcs
     virtual void SetDomain(const Domain& d)=0;
     virtual Domain GetDomain() const=0;
-    virtual Target GetTarget()=0; // nonconst. implementation will possibly use Fractal's state
+    virtual Target& GetTarget()=0; // nonconst. implementation will possibly use Fractal's state
 };
 
 #endif

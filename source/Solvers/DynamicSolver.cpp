@@ -1,18 +1,11 @@
 // DynamicSolver.cpp
 // JAF 10/4/2025
 
-#include "../../include/Solvers/DynamicSolver.hpp"
+#include "../../include/Fractals2/Solvers/DynamicSolver.hpp"
 #include<iostream>
 
-// Statics --------------------------------------------------
-template<ITarget Target>
-int DynamicSolver<Target>::max_iters = 999;
-
-template<ITarget Target>
-std::size_t DynamicSolver<Target>::pix_threshold = 50;
-
 // Utility Functions --------------------------------
-std::tuple<Domain, Domain> horizontal_divide(const Domain& d){
+inline std::tuple<Domain, Domain> horizontal_divide(const Domain& d){
   if(d.cols<=1) throw std::runtime_error("bad domain divide");
 
   std::size_t col_offset = d.cols / 2;
@@ -31,7 +24,7 @@ std::tuple<Domain, Domain> horizontal_divide(const Domain& d){
   return {d01,d02};
 };
 
-std::tuple<Domain, Domain> vertical_divide(const Domain& d){
+inline std::tuple<Domain, Domain> vertical_divide(const Domain& d){
   if(d.rows<=1) throw std::runtime_error("bad domain divide");
 
   std::size_t row_offset = d.rows / 2;
@@ -51,6 +44,12 @@ std::tuple<Domain, Domain> vertical_divide(const Domain& d){
 };
 
 // Member Functions --------------------------------------
+template<ITarget Target>
+void DynamicSolver<Target>::SetMaxIters(int m){
+  if(m<1) throw std::runtime_error("bad max iterations.");
+  max_iters = m; 
+};
+
 template<ITarget Target>
 int DynamicSolver<Target>::escape_time(Complex_t z) const{
   Complex_t c = z;
@@ -213,6 +212,6 @@ void DynamicSolver<Target>::WriteTarget(const Domain& d, Target& out) const{
   } // openmp will wait until all tasks have finished.
 }
 
-// template instantiations ---------------------------------
-template class DynamicSolver<IntBuffer>;
+// // template instantiations ---------------------------------
+// template class DynamicSolver<IntBuffer>;
 

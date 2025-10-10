@@ -33,7 +33,11 @@ class FixedFractal: public IFractal<Target>
     virtual Domain GetDomain() const { return m_domain; };
     virtual void SetSolver(std::shared_ptr<IFracSolver<Target>> s){ m_solver=s; };
 
-    virtual Target GetTarget(){ 
+    virtual Target& GetTarget(){ 
+      m_solver->WriteTarget(m_domain, m_target);
+      return m_target;
+    };
+    virtual Target GetTargetClone(){ 
       m_solver->WriteTarget(m_domain, m_target);
       return m_target;
     };

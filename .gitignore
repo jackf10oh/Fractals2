@@ -1,4 +1,5 @@
 CmakeFiles
 CmakeFiles/*
 build/*
-
+vscode/*
+*/settings.json

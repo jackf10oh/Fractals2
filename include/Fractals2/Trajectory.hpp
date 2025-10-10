@@ -15,14 +15,16 @@ namespace Traj
 
   using Traj_t = std::vector<Complex_t>;
   
-  int max_iters = 30;
-  double escape_radius = 2.0;
-  std::function<Complex_t(Complex_t, Complex_t)> fn = [](Complex_t z, Complex_t c){ return z*z + c;};
-  Traj_t Calc(Complex_t z){
+  inline int max_iters = 30;
+  inline double escape_radius = 2.0;
+  inline std::function<Complex_t(Complex_t, Complex_t)> fn = [](Complex_t z, Complex_t c){ return z*z + c;};
+  inline std::function<std::tuple<Complex_t,Complex_t>(Complex_t,Complex_t)> init_fn = [](Complex_t z, Complex_t c){return std::make_tuple(z,c);};
+  inline Traj_t Calc(Complex_t z){
     Traj_t result;
     result.reserve(max_iters);
     int iters=0;
     Complex_t c=z;
+    std::tie(z,c) = init_fn(z,c);
     do 
     {
       result.push_back(z);
@@ -33,9 +35,10 @@ namespace Traj
 
     return result;
   }
-  Traj_t Calc(Complex_t z, Complex_t c){
+  inline Traj_t Calc(Complex_t z, Complex_t c){
     Traj_t result;
-    result.reserve(30);
+    result.reserve(max_iters);
+    std::tie(z,c) = init_fn(z,c);
     int iters=0;
     do
     {

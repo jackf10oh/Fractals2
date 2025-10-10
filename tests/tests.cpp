@@ -6,12 +6,13 @@
 #include<gtest/gtest.h>
 #include<gmock/gmock.h>
 
-#include "../include/Domain.hpp"
-#include "../include/FixedFractal.hpp"
-#include "../include/Solvers/SerialSolver.hpp"
-#include "../include/Solvers/NaiveSolver.hpp"
-#include "../include/Solvers/DynamicSolver.hpp"
-#include "../include/Trajectory.hpp"
+#include "../include/Fractals2/Domain.hpp"
+#include "../include/Fractals2/FixedFractal.hpp"
+#include "../include/Fractals2/Solvers/SerialSolver.hpp"
+#include "../include/Fractals2/Solvers/NaiveSolver.hpp"
+#include "../include/Fractals2/Solvers/DynamicSolver.hpp"
+#include "../include/Fractals2/Solvers/GenericSolver.hpp"
+#include "../include/Fractals2/Trajectory.hpp"
 
 // ComplexDomain Suite ---------------------------------
 TEST(ComplexDomain, IsBraceInitConstructible){
@@ -58,7 +59,7 @@ TEST(FixedAndSerial, SerialSolverGetTarget){
   FixedFractal<IntBuffer> my_frac(my_solver);
 
   // make a complex domain  
-  std::complex<double> corner1(-2.0,20), corner2(2.0,-2.0);
+  std::complex<double> corner1(-2.0,2.0), corner2(2.0,-2.0);
   Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
 
   // Set domain of fractal. and retrieve it
@@ -70,7 +71,6 @@ TEST(FixedAndSerial, SerialSolverGetTarget){
 }; 
 
 // Solvers Suite ---------------------------------------
-
 TEST(Solvers, NaiveSolveWriteToTarget){
   // make a fixed frac with naive solver
   auto naive_solver = std::make_shared<NaiveSolver<IntBuffer>>();
@@ -94,7 +94,7 @@ TEST(Solvers, NaiveEqToSerial){
   FixedFractal<IntBuffer> my_frac(serial_solver);
 
   // make a complex domain  
-  std::complex<double> corner1(-2.0,20), corner2(2.0,-2.0);
+  std::complex<double> corner1(-2.0,2.0), corner2(2.0,-2.0);
   Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
 
   // Set domain of fractal. and retrieve it
@@ -121,7 +121,7 @@ TEST(Solvers, DynamicSolveWriteToTarget){
   FixedFractal<IntBuffer> my_frac(dynamic_solver);
 
   // make a complex domain  
-  std::complex<double> corner1(-2.0,20), corner2(1.99,-1.99);
+  std::complex<double> corner1(-2.0,2.0), corner2(1.99,-1.99);
   Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
 
   // Set domain of fractal. and retrieve it
@@ -138,7 +138,7 @@ TEST(Solvers, DynamicEqToSerial){
   FixedFractal<IntBuffer> my_frac(serial_solver);
 
   // make a complex domain  
-  std::complex<double> corner1(-2.0,20), corner2(1.99,-1.99);
+  std::complex<double> corner1(-2.0,2.0), corner2(1.99,-1.99);
   Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
 
   // Set domain of fractal. and retrieve it
@@ -159,6 +159,92 @@ TEST(Solvers, DynamicEqToSerial){
   ASSERT_THAT(dynamic_result.m_data, testing::Eq(serial_result.m_data));
 }; 
 
+TEST(Solvers, GenericSolveWriteToTarget){
+  // make a fixed frac with serial solver
+  auto generic_solver = std::make_shared<GenericSolver<IntBuffer>>();
+  FixedFractal<IntBuffer> my_frac(generic_solver);
+
+  // make a complex domain  
+  std::complex<double> corner1(-2.0,2.0), corner2(2.0,-2.0);
+  Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
+
+  // Set domain of fractal. and retrieve it
+  my_frac.SetDomain(d);
+  Domain d_copy = my_frac.GetDomain();
+
+  // get the IntBuffer target back from FixedFrac
+  IntBuffer result = my_frac.GetTarget();
+}; 
+
+TEST(Solvers, GenericEqToSerial){
+  // make a fixed frac with serial solver
+  auto serial_solver = std::make_shared<SerialSolver<IntBuffer>>();
+  FixedFractal<IntBuffer> my_frac(serial_solver);
+
+  // make a complex domain  
+  std::complex<double> corner1(-2.0,2.0), corner2(2.0,-2.0);
+  Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
+
+  // Set domain of fractal. and retrieve it
+  my_frac.SetDomain(d);
+  Domain d_copy = my_frac.GetDomain();
+
+  // get the IntBuffer target back from FixedFrac
+  IntBuffer serial_result = my_frac.GetTarget();
+
+  // change to new solver
+  auto generic_solver = std::make_shared<GenericSolver<IntBuffer>>();
+  my_frac.SetSolver(generic_solver);
+
+  // get new result
+  IntBuffer dynamic_result = my_frac.GetTarget();
+
+  // assert results are equal
+  ASSERT_THAT(dynamic_result.m_data, testing::Eq(serial_result.m_data));
+}; 
+
+TEST(Solvers, GenericSetFuncs){
+  // make a fixed frac with serial solver
+  auto generic_solver = std::make_shared<GenericSolver<IntBuffer>>();
+  generic_solver->SetInitFunc([](Complex_t z){ return std::tuple(z, Complex_t(-0.5125, 0.5213));});
+  generic_solver->SetIterFunc([](Complex_t z, Complex_t c){return z*z+c;}); 
+  FixedFractal<IntBuffer> my_frac(generic_solver);
+
+  // make a complex domain  
+  std::complex<double> corner1(-2.0,2.0), corner2(2.0,-2.0);
+  Domain d = {.rows=20, .cols=20, .topLeft=corner1, .bottomRight=corner2};
+
+  // Set domain of fractal. and retrieve it
+  my_frac.SetDomain(d);
+  Domain d_copy = my_frac.GetDomain();
+
+  // get the IntBuffer target back from FixedFrac
+  IntBuffer result = my_frac.GetTarget();
+}
+
+TEST(Solvers, SerialSetMaxIters){
+  // make a solver and set the max iters allowed
+  auto my_solver = std::make_shared<SerialSolver<IntBuffer>>();
+  my_solver->SetMaxIters(999);
+}
+
+TEST(Solvers, DynamicSetMaxIters){
+  // make a solver and set the max iters allowed
+  auto my_solver = std::make_shared<DynamicSolver<IntBuffer>>();
+  my_solver->SetMaxIters(999);
+}
+
+TEST(Solvers, NaiveSetMaxIters){
+  // make a solver and set the max iters allowed
+  auto my_solver = std::make_shared<NaiveSolver<IntBuffer>>();
+  my_solver->SetMaxIters(999);
+}
+
+TEST(Solvers, GenericSetMaxIters){
+  // make a solver and set the max iters allowed
+  auto my_solver = std::make_shared<GenericSolver<IntBuffer>>();
+  my_solver->SetMaxIters(999);
+}
 // Trajectory Suite ---------------------------------
 
 TEST(Trajectories, TrajectoryIsConstructible){

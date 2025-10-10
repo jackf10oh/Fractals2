@@ -21,7 +21,18 @@ class SerialSolver: public IFracSolver<Target>
     SerialSolver()=default;
     virtual ~SerialSolver()=default;
     // member funcs
+    virtual void SetMaxIters(int m); 
     virtual void WriteTarget(const Domain& d, Target& out) const;
 };
+
+// Statics ---------------------------------------
+template<ITarget Target>
+int SerialSolver<Target>::max_iters = 999;
+
+#include "../../../source/Solvers/SerialSolver.cpp"
+
+// // template instantiations ---------------------------------
+// template class DynamicSolver<IntBuffer>;
+
 
 #endif

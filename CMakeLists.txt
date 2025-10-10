@@ -17,13 +17,18 @@ endif()
 
 # define the library as fractals2
 add_library(fractals2
-  source/Solvers/SerialSolver.cpp
-  source/Solvers/NaiveSolver.cpp
-  source/Solvers/DynamicSolver.cpp
+  INTERFACE
+  include/Fractals2/Domain.hpp
+  include/Fractals2/Trajectory.hpp
+  include/Fractals2/FractalBridge.hpp
+  include/Fractals2/FixedFractal.hpp
+  include/Fractals2/Solvers/SerialSolver.hpp
+  include/Fractals2/Solvers/NaiveSolver.hpp
+  include/Fractals2/Solvers/DynamicSolver.hpp
 )
 
 target_include_directories(fractals2 
-  PUBLIC 
+  INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
@@ -37,7 +42,7 @@ if(GTest_FOUND)
   message(STATUS "GTest found: ${GTest_INCLUDE_DIRS}")
 
   add_executable(tests 
-    tests/test_example.cpp
+    tests/tests.cpp
   )
 
   target_link_libraries(tests  

@@ -1,14 +1,15 @@
 // NaiveSolver.cpp
 // JAF 10/5/2025
 
-#include "../../include/FractalBridge.hpp"
-#include "../../include/Solvers/NaiveSolver.hpp"
-
-// Statics --------------------------------------------------
-template<ITarget Target>
-int NaiveSolver<Target>::max_iters = 999;
+#include "../../include/Fractals2/Solvers/NaiveSolver.hpp"
 
 // Member Funcs --------------------------------------
+template<ITarget Target>
+void NaiveSolver<Target>::SetMaxIters(int m){
+  if(m<1) throw std::runtime_error("bad max iterations.");
+  max_iters = m; 
+};
+
 template<ITarget Target>
 void NaiveSolver<Target>::WriteTarget(const Domain& d, Target& out) const
 {
@@ -29,5 +30,6 @@ void NaiveSolver<Target>::WriteTarget(const Domain& d, Target& out) const
   // void return type 
 };
 
-// template instantiations --------------------------------------
-template class NaiveSolver<IntBuffer>;
+
+// // template instantiations --------------------------------------
+// template class NaiveSolver<IntBuffer>;
